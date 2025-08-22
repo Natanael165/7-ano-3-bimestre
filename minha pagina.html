@@ -1,241 +1,617 @@
+<!-- Abaixo está o código completo da sua página -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Short — Boneco Palito Colorido fala a Tabuada do 2</title>
-<style>
-  :root {
-    --ink: #0b0b0c;
-    --bg1: #ff6b6b; /* coral */
-    --bg2: #845ef7; /* purple */
-    --bg3: #22c55e; /* green */
-    --accent: #ffd43b; /* yellow */
-    --white: #fff;
-  }
-
-  /* Tela 9:16 responsiva (para Shorts) */
-  body {
-    margin: 0; background: #000; display: grid; place-items: center; min-height: 100vh; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
-  }
-  .frame {
-    position: relative; width: min(56.25vh, 100vw); height: calc(min(56.25vh, 100vw) * 16 / 9); /* inverso p/ 9:16: usar width conforme altura */
-    aspect-ratio: 9/16; overflow: hidden; border-radius: 28px; box-shadow: 0 30px 80px rgba(0,0,0,.45); background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
-    animation: hue 12s linear infinite;
-  }
-  @keyframes hue { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
-
-  /* Camada de grãos/sparkles de fundo */
-  .glow { position: absolute; inset: -20% -20% -20% -20%; background:
-      radial-gradient(circle at 20% 30%, rgba(255,255,255,.15) 0 20%, transparent 21%),
-      radial-gradient(circle at 80% 60%, rgba(255,255,255,.12) 0 18%, transparent 19%),
-      radial-gradient(circle at 50% 90%, rgba(255,255,255,.1) 0 15%, transparent 16%);
-    filter: blur(8px); pointer-events: none; }
-
-  /* Palco/chão para a sensação de profundidade */
-  .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: radial-gradient(ellipse at center, rgba(0,0,0,.15), rgba(0,0,0,.35)); }
-
-  /* Stickman colorido */
-  .stickman { position: absolute; bottom: 20%; left: 12%; width: 160px; height: 320px; transform-origin: 50% 100%; }
-
-  .head { position: absolute; left: 50%; top: 0; width: 90px; height: 90px; transform: translateX(-50%);
-    background: var(--white); border: 6px solid #111; border-radius: 50%; box-shadow: 0 10px 0 #111;
-  }
-  .eye { position: absolute; top: 36px; width: 10px; height: 10px; background: #111; border-radius: 50%; }
-  .eye.l { left: 26px; } .eye.r { right: 26px; }
-  .smile { position: absolute; left: 50%; bottom: 18px; width: 40px; height: 18px; transform: translateX(-50%); border: 5px solid #111; border-top: none; border-radius: 0 0 60px 60px; }
-
-  .torso { position: absolute; left: 50%; top: 92px; width: 10px; height: 120px; transform: translateX(-50%); background: linear-gradient(180deg, #111 0 20%, var(--accent) 20% 80%, #111 80% 100%); border-radius: 8px; box-shadow: inset 0 0 0 4px #111; }
-
-  .arm { position: absolute; top: 118px; width: 100px; height: 10px; background: linear-gradient(90deg, #111 0 8%, #60a5fa 8% 92%, #111 92% 100%); border-radius: 8px; transform-origin: 6px 50%; box-shadow: 0 6px 0 #111; }
-  .arm.l { left: calc(50% - 6px); transform: rotate(22deg); }
-  .arm.r { left: calc(50% - 6px); transform-origin: 94px 50%; transform: translateX(-94px) rotate(12deg); animation: write 1s ease-in-out infinite; }
-  @keyframes write { 0%{ transform: translateX(-94px) rotate(6deg); } 50%{ transform: translateX(-94px) rotate(24deg);} 100%{ transform: translateX(-94px) rotate(6deg);} }
-
-  .leg { position: absolute; top: 212px; width: 12px; height: 120px; background: linear-gradient(180deg, #111 0 10%, #34d399 10% 90%, #111 90% 100%); border-radius: 9px; transform-origin: 50% 0; box-shadow: 0 6px 0 #111; }
-  .leg.l { left: calc(50% - 26px); animation: stepL 1.2s ease-in-out infinite; }
-  .leg.r { left: calc(50% + 14px); animation: stepR 1.2s ease-in-out infinite; }
-  @keyframes stepL { 0%,100% { transform: rotate(6deg);} 50% { transform: rotate(-16deg);} }
-  @keyframes stepR { 0%,100% { transform: rotate(-6deg);} 50% { transform: rotate(16deg);} }
-
-  /* Lápis neon na mão direita */
-  .pencil { position: absolute; right: -8px; top: 3px; width: 70px; height: 10px; border-radius: 6px; background: linear-gradient(90deg, #111 0 6%, #f472b6 6% 85%, #111 85% 100%); box-shadow: 0 0 16px rgba(244,114,182,.8), 0 6px 0 #111; transform: rotate(0deg); }
-  .pencil::after{ content:""; position:absolute; right:-10px; top:-3px; border-left: 10px solid #111; border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
-
-  /* Balão/caption grande com efeito pop para Shorts */
-  .caption { position: absolute; top: 6%; left: 50%; transform: translateX(-50%); padding: 10px 18px; background: rgba(255,255,255,.9); border: 6px solid #111; border-radius: 22px; box-shadow: 0 10px 0 #111;
-    font-weight: 900; font-size: clamp(28px, 5.5vw, 56px); line-height: 1; text-align: center; text-wrap: balance;
-    animation: pop 900ms ease both;
-  }
-  @keyframes pop { 0%{ transform: translateX(-50%) scale(.6); opacity:.0 } 60%{ transform: translateX(-50%) scale(1.05); opacity:1 } 100%{ transform: translateX(-50%) scale(1);} }
-
-  /* Sublegenda fantasma para reforçar leitura (sombras coloridas) */
-  .caption .shadow { display:block; font-size: .6em; font-weight: 700; color:#111; opacity:.7; }
-
-  /* Barra de progresso dinâmica */
-  .progress { position: absolute; bottom: 12px; left: 12px; right: 12px; height: 14px; border-radius: 999px; background: rgba(255,255,255,.25); backdrop-filter: blur(4px); border: 3px solid #111; box-shadow: 0 6px 0 #111; overflow: hidden; }
-  .progress > div { height: 100%; width: 0%; background: repeating-linear-gradient(90deg,#22d3ee 0 16px,#f472b6 16px 32px,#a78bfa 32px 48px,#facc15 48px 64px); transition: width .5s ease; }
-
-  /* Partículas/confete */
-  .confetti { position: absolute; width: 10px; height: 10px; border-radius: 2px; will-change: transform, opacity; }
-  @keyframes burst { to { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; } }
-
-  /* Overlay para iniciar áudio (requisito de gesto do usuário) */
-  .overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.5); color: #fff; text-align: center; padding: 24px; }
-  .overlay button { font-weight: 900; font-size: 20px; padding: 14px 20px; border-radius: 16px; border: 4px solid #fff; background: #111; color: #fff; cursor: pointer; box-shadow: 0 6px 0 #fff; }
-
-  /* Marca d'água pequena opcional */
-  .watermark { position: absolute; top: 8px; right: 10px; font-size: 12px; color: rgba(255,255,255,.9); text-shadow: 0 2px 4px rgba(0,0,0,.5); font-weight: 700; letter-spacing: .2px; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometria Plana - 3º Bimestre</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(90deg, #4b6cb7, #182848);
+            color: white;
+            text-align: center;
+            padding: 25px;
+            border-bottom: 5px solid #fdbb2d;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+        }
+        
+        .topics {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+        }
+        
+        .visualization {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .topic {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-left: 5px solid #4b6cb7;
+        }
+        
+        .topic:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .topic h3 {
+            color: #4b6cb7;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .topic-content {
+            display: none;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .topic.active .topic-content {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        .canvas-container {
+            width: 100%;
+            height: 300px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border: 1px solid #ddd;
+        }
+        
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+        
+        button {
+            padding: 10px 15px;
+            background: #4b6cb7;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #3a5795;
+        }
+        
+        .example {
+            background-color: #e9f7fe;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 3px solid #4b6cb7;
+        }
+        
+        .example h4 {
+            color: #4b6cb7;
+            margin-bottom: 10px;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #182848;
+            color: white;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+        }
+    </style>
 </head>
 <body>
-  <div class="frame" id="frame">
-    <div class="glow"></div>
-    <div class="watermark">daka66991@gmail.com</div>
-
-    <!-- Stickman -->
-    <div class="stickman" id="stick">
-      <div class="head">
-        <span class="eye l"></span>
-        <span class="eye r"></span>
-        <span class="smile"></span>
-      </div>
-      <div class="torso"></div>
-      <div class="arm l"></div>
-      <div class="arm r"><div class="pencil"></div></div>
-      <div class="leg l"></div>
-      <div class="leg r"></div>
+    <div class="container">
+        <header>
+            <h1>Geometria Plana</h1>
+            <p class="subtitle">3º Bimestre - Conceitos e Aplicações Práticas</p>
+        </header>
+        
+        <div class="content">
+            <div class="topics">
+                <div class="topic" onclick="toggleTopic(this)">
+                    <h3>Ângulos <span>▼</span></h3>
+                    <div class="topic-content">
+                        <p><strong>O que é?</strong> Ângulo é a região entre duas semirretas que compartilham a mesma origem.</p>
+                        <p><strong>Para que serve?</strong> Medir a inclinação entre retas, direções e formas. Fundamental em navegação, construção civil e design.</p>
+                        <div class="example">
+                            <h4>Exemplo prático:</h4>
+                            <p>Ao estacionar um carro, o motorista precisa calcular os ângulos para não colidir com outros veículos.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="topic" onclick="toggleTopic(this)">
+                    <h3>Soma dos Ângulos Internos <span>▼</span></h3>
+                    <div class="topic-content">
+                        <p><strong>O que é?</strong> Em qualquer triângulo, a soma dos ângulos internos é sempre 180°. Em quadriláteros, a soma é sempre 360°.</p>
+                        <p><strong>Para que serve?</strong> Permite calcular ângulos desconhecidos em figuras geométricas, útil em projetos arquitetônicos e de engenharia.</p>
+                        <div class="example">
+                            <h4>Exemplo prático:</h4>
+                            <p>Um carpinteiro pode usar esse conhecimento para garantir que uma moldura quadrada tenha ângulos perfeitos de 90°.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="topic" onclick="toggleTopic(this)">
+                    <h3>Construções Geométricas Básicas <span>▼</span></h3>
+                    <div class="topic-content">
+                        <p><strong>O que é?</strong> Técnicas para criar figuras geométricas precisas usando apenas régua e compasso.</p>
+                        <p><strong>Para que serve?</strong> Desenvolver raciocínio espacial e criar projetos técnicos precisos.</p>
+                        <div class="example">
+                            <h4>Exemplo prático:</h4>
+                            <p>Arquitetos usam essas técnicas para criar plantas baixas e desenhos técnicos de construções.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="topic" onclick="toggleTopic(this)">
+                    <h3>Triângulos: Classificações e Propriedades <span>▼</span></h3>
+                    <div class="topic-content">
+                        <p><strong>O que é?</strong> Figuras de três lados classificados por lados (equilátero, isósceles, escaleno) e ângulos (acutângulo, retângulo, obtusângulo).</p>
+                        <p><strong>Para que serve?</strong> Triângulos são a base de estruturas estáveis, usadas em pontes, telhados e suportes.</p>
+                        <div class="example">
+                            <h4>Exemplo prático:</h4>
+                            <p>Os suportes de uma ponte usam triângulos para distribuir peso e fornecer estabilidade.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="topic" onclick="toggleTopic(this)">
+                    <h3>Quadriláteros: Propriedades e Classificações <span>▼</span></h3>
+                    <div class="topic-content">
+                        <p><strong>O que é?</strong> Figuras de quatro lados como quadrados, retângulos, losangos, trapézios e paralelogramos, cada um com propriedades específicas.</p>
+                        <p><strong>Para que serve?</strong> Usados em design de produtos, arquitetura e urbanismo para criar espaços e objetos funcionais.</p>
+                        <div class="example">
+                            <h4>Exemplo prático:</h4>
+                            <p>Um campo de futebol é um retângulo, com dimensões padronizadas baseadas em propriedades geométricas.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="topic" onclick="toggleTopic(this)">
+                    <h3>Perímetro e Área de Figuras Planas <span>▼</span></h3>
+                    <div class="topic-content">
+                        <p><strong>O que é?</strong> Perímetro é a soma dos lados de uma figura. Área é a medida da superfície ocupada pela figura.</p>
+                        <p><strong>Para que serve?</strong> Calcular quantidades de materiais necessários, como pisos, tintas ou cercas.</p>
+                        <div class="example">
+                            <h4>Exemplo prático:</h4>
+                            <p>Para colocar piso em uma sala, calculamos a área para saber quantos metros quadrados de piso comprar.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="visualization">
+                <div class="canvas-container">
+                    <canvas id="geometryCanvas"></canvas>
+                </div>
+                <div class="controls">
+                    <button onclick="changeVisualization('angle')">Ângulos</button>
+                    <button onclick="changeVisualization('triangle')">Triângulos</button>
+                    <button onclick="changeVisualization('quadrilateral')">Quadriláteros</button>
+                    <button onclick="changeVisualization('circle')">Círculos</button>
+                    <button onclick="changeVisualization('construction')">Construções</button>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Geometria Plana - 3º Bimestre | Animação Interativa</p>
+        </footer>
     </div>
 
-    <!-- Caption dinamicamente atualizada -->
-    <div class="caption" id="caption">Pronto para a Tabuada do 2?</div>
-
-    <!-- Barra progresso -->
-    <div class="progress"><div id="bar"></div></div>
-
-    <!-- Chão/ambiente -->
-    <div class="ground"></div>
-
-    <!-- Overlay início -->
-    <div class="overlay" id="overlay">
-      <div>
-        <h2 style="margin:0 0 10px 0">Toque para começar</h2>
-        <p style="margin:0 0 16px 0">Ativa a voz e inicia a animação automática (ótimo para Shorts!)</p>
-        <button id="start">Começar ▶️</button>
-      </div>
-    </div>
-  </div>
-
-<script>
-  // Sequência da tabuada do 2
-  const steps = Array.from({length: 10}, (_,i)=>({a:2,b:i+1,r:2*(i+1)}));
-
-  // Elementos
-  const caption = document.getElementById('caption');
-  const bar = document.getElementById('bar');
-  const stick = document.getElementById('stick');
-  const overlay = document.getElementById('overlay');
-  const startBtn = document.getElementById('start');
-  const frame = document.getElementById('frame');
-
-  let idx = -1; // começamos com intro
-  let timer = null;
-
-  // Fala (Web Speech API)
-  function speak(text){
-    if (!('speechSynthesis' in window)) return; // sem suporte, segue sem voz
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'pt-BR';
-    u.rate = 1.02; // levemente mais rápido p/ Shorts
-    u.pitch = 1.0;
-    window.speechSynthesis.speak(u);
-  }
-
-  // Caption com efeito pop a cada update
-  function setCaption(html){
-    caption.innerHTML = html;
-    caption.style.animation = 'none';
-    // reflow para reiniciar animação
-    caption.offsetHeight; // força reflow
-    caption.style.animation = '';
-  }
-
-  // Pequenos movimentos de câmera/posição do stickman
-  function pose(n){
-    const x = 12 + (n%2===0? 6: -2); // leve deslocamento left
-    const s = 1 + (n%3===0? .05: 0); // zoom
-    stick.style.left = x + '%';
-    stick.style.transform = `scale(${s}) rotate(${(n%2? -2:2)}deg)`;
-  }
-
-  // Explosão de confete colorido
-  function confettiBurst(cx, cy, count=36){
-    for(let i=0;i<count;i++){
-      const p = document.createElement('div');
-      p.className = 'confetti';
-      const size = 6 + Math.random()*10;
-      p.style.width = p.style.height = size+'px';
-      p.style.left = cx + 'px';
-      p.style.top = cy + 'px';
-      p.style.background = `hsl(${Math.random()*360}deg, 95%, 60%)`;
-      const dx = (Math.random()*2-1)*220 + 'px';
-      const dy = (-80 + Math.random()*260) + 'px';
-      const rot = (Math.random()*720-360) + 'deg';
-      p.style.setProperty('--dx', dx);
-      p.style.setProperty('--dy', dy);
-      p.style.setProperty('--rot', rot);
-      const t = 900 + Math.random()*800;
-      p.style.animation = `burst ${t}ms ease-out forwards`;
-      frame.appendChild(p);
-      setTimeout(()=> p.remove(), t+60);
-    }
-  }
-
-  // Avança uma etapa (fala/legenda/animações)
-  function step(){
-    idx++;
-    if(idx >= steps.length){
-      // Encerramento curto com chamada à ação
-      setCaption('Tabuada do 2 concluída!<br><span class="shadow">Curta e compartilhe! ✨</span>');
-      speak('Tabuada do dois concluída! Se gostou, curta e compartilhe!');
-      bar.style.width = '100%';
-      confettiBurst(frame.clientWidth*0.5, frame.clientHeight*0.2, 80);
-      clearInterval(timer);
-      timer = null;
-      return;
-    }
-
-    // dados atuais
-    const {a,b,r} = steps[idx];
-
-    // Atualiza UI
-    setCaption(`<span style="font-size:1.05em">${a} × ${b} = ${r}</span><span class="shadow">dois em dois fica fácil!</span>`);
-    const pct = Math.round(((idx+1)/steps.length)*100);
-    bar.style.width = pct + '%';
-    pose(idx);
-
-    // Fala
-    speak(`${a} vezes ${b} é igual a ${r}`);
-
-    // Confete próximo à cabeça
-    const rect = stick.getBoundingClientRect();
-    const cx = rect.left + rect.width/2; // centro aproximado
-    const cy = rect.top + rect.height*0.08; // próxima à cabeça
-    // ajustar para coordenadas relativas ao frame
-    const fRect = frame.getBoundingClientRect();
-    confettiBurst(cx - fRect.left, cy - fRect.top);
-  }
-
-  function startShow(){
-    overlay.style.display = 'none';
-    idx = -1; // reinicia
-    step(); // primeira fala rápida
-    // Intervalo curto (~1.2s) para ritmo de Shorts (~12s total)
-    timer = setInterval(step, 1200);
-  }
-
-  startBtn.addEventListener('click', startShow);
-</script>
+    <script>
+        // Função para alternar a exibição do conteúdo do tópico
+        function toggleTopic(element) {
+            element.classList.toggle('active');
+            const arrow = element.querySelector('span');
+            arrow.textContent = element.classList.contains('active') ? '▲' : '▼';
+        }
+        
+        // Configuração do canvas e visualizações
+        const canvas = document.getElementById('geometryCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Ajustar tamanho do canvas
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            drawCurrentVisualization();
+        }
+        
+        // Inicializar e ajustar quando redimensionar a janela
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        
+        let currentVisualization = 'angle';
+        
+        function changeVisualization(type) {
+            currentVisualization = type;
+            drawCurrentVisualization();
+        }
+        
+        function drawCurrentVisualization() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            switch(currentVisualization) {
+                case 'angle':
+                    drawAngles();
+                    break;
+                case 'triangle':
+                    drawTriangles();
+                    break;
+                case 'quadrilateral':
+                    drawQuadrilaterals();
+                    break;
+                case 'circle':
+                    drawCircles();
+                    break;
+                case 'construction':
+                    drawConstruction();
+                    break;
+            }
+        }
+        
+        function drawAngles() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = Math.min(canvas.width, canvas.height) / 3;
+            
+            // Desenhar ângulos diferentes
+            const angles = [30, 90, 150]; // em graus
+            const colors = ['#4b6cb7', '#b21f1f', '#fdbb2d'];
+            
+            for (let i = 0; i < angles.length; i++) {
+                const angle = angles[i] * Math.PI / 180;
+                const startX = centerX + radius * Math.cos(0);
+                const startY = centerY + radius * Math.sin(0);
+                const endX = centerX + radius * Math.cos(angle);
+                const endY = centerY + radius * Math.sin(angle);
+                
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(startX, startY);
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(endX, endY);
+                ctx.strokeStyle = colors[i];
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                
+                // Desenhar arco do ângulo
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius * 0.3, 0, angle, false);
+                ctx.strokeStyle = colors[i];
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                // Texto do ângulo
+                ctx.fillStyle = colors[i];
+                ctx.font = '16px Arial';
+                ctx.fillText(`${angles[i]}°`, centerX + radius * 0.35 * Math.cos(angle/2), 
+                            centerY + radius * 0.35 * Math.sin(angle/2));
+            }
+        }
+        
+        function drawTriangles() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const size = Math.min(canvas.width, canvas.height) / 4;
+            
+            // Triângulo equilátero
+            drawTriangle(centerX - size, centerY + size, size, 'equilateral', '#4b6cb7');
+            
+            // Triângulo isósceles
+            drawTriangle(centerX + size, centerY + size, size, 'isosceles', '#b21f1f');
+            
+            // Triângulo escaleno
+            drawTriangle(centerX, centerY - size/2, size, 'scalene', '#fdbb2d');
+        }
+        
+        function drawTriangle(x, y, size, type, color) {
+            ctx.beginPath();
+            
+            if (type === 'equilateral') {
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + size, y);
+                ctx.lineTo(x + size/2, y - size * Math.sin(Math.PI/3));
+            } else if (type === 'isosceles') {
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + size, y);
+                ctx.lineTo(x + size/2, y - size * 0.8);
+            } else { // escaleno
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + size, y);
+                ctx.lineTo(x + size/3, y - size * 0.7);
+            }
+            
+            ctx.closePath();
+            ctx.fillStyle = color + '40'; // cor com transparência
+            ctx.fill();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // Adicionar rótulo
+            ctx.fillStyle = color;
+            ctx.font = '14px Arial';
+            ctx.fillText(type, x + size/2 - ctx.measureText(type).width/2, y + 20);
+        }
+        
+        function drawQuadrilaterals() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const size = Math.min(canvas.width, canvas.height) / 5;
+            
+            // Quadrado
+            drawQuadrilateral(centerX - size*2, centerY - size, size, size, 'square', '#4b6cb7');
+            
+            // Retângulo
+            drawQuadrilateral(centerX, centerY - size, size*1.5, size, 'rectangle', '#b21f1f');
+            
+            // Losango
+            drawRhombus(centerX - size, centerY + size, size, 'rhombus', '#fdbb2d');
+            
+            // Trapézio
+            drawTrapezoid(centerX + size, centerY + size, size, 'trapezoid', '#2d8c2d');
+        }
+        
+        function drawQuadrilateral(x, y, width, height, type, color) {
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + width, y);
+            ctx.lineTo(x + width, y + height);
+            ctx.lineTo(x, y + height);
+            ctx.closePath();
+            
+            ctx.fillStyle = color + '40';
+            ctx.fill();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            ctx.fillStyle = color;
+            ctx.font = '14px Arial';
+            ctx.fillText(type, x + width/2 - ctx.measureText(type).width/2, y + height + 20);
+        }
+        
+        function drawRhombus(x, y, size, type, color) {
+            ctx.beginPath();
+            ctx.moveTo(x, y + size);
+            ctx.lineTo(x + size, y);
+            ctx.lineTo(x + size*2, y + size);
+            ctx.lineTo(x + size, y + size*2);
+            ctx.closePath();
+            
+            ctx.fillStyle = color + '40';
+            ctx.fill();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            ctx.fillStyle = color;
+            ctx.font = '14px Arial';
+            ctx.fillText(type, x + size - ctx.measureText(type).width/2, y + size*2 + 20);
+        }
+        
+        function drawTrapezoid(x, y, size, type, color) {
+            ctx.beginPath();
+            ctx.moveTo(x, y + size);
+            ctx.lineTo(x + size/2, y);
+            ctx.lineTo(x + size*1.5, y);
+            ctx.lineTo(x + size*2, y + size);
+            ctx.closePath();
+            
+            ctx.fillStyle = color + '40';
+            ctx.fill();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            ctx.fillStyle = color;
+            ctx.font = '14px Arial';
+            ctx.fillText(type, x + size - ctx.measureText(type).width/2, y + size + 20);
+        }
+        
+        function drawCircles() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = Math.min(canvas.width, canvas.height) / 4;
+            
+            // Círculo completo
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+            ctx.strokeStyle = '#4b6cb7';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            
+            // Raio
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.lineTo(centerX + radius, centerY);
+            ctx.strokeStyle = '#b21f1f';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // Diâmetro
+            ctx.beginPath();
+            ctx.moveTo(centerX - radius, centerY);
+            ctx.lineTo(centerX + radius, centerY);
+            ctx.strokeStyle = '#fdbb2d';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // Circunferência
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius * 0.7, 0, Math.PI * 2);
+            ctx.strokeStyle = '#2d8c2d';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // Textos
+            ctx.fillStyle = '#4b6cb7';
+            ctx.font = '14px Arial';
+            ctx.fillText('Círculo', centerX - 20, centerY - radius - 10);
+            
+            ctx.fillStyle = '#b21f1f';
+            ctx.fillText('Raio', centerX + radius/2, centerY + 15);
+            
+            ctx.fillStyle = '#fdbb2d';
+            ctx.fillText('Diâmetro', centerX - 30, centerY + 15);
+            
+            ctx.fillStyle = '#2d8c2d';
+            ctx.fillText('Circunferência', centerX - 45, centerY - radius*0.7 - 10);
+        }
+        
+        function drawConstruction() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const size = Math.min(canvas.width, canvas.height) / 4;
+            
+            // Linhas de construção
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(centerX - size, centerY - size);
+            ctx.lineTo(centerX + size, centerY + size);
+            ctx.moveTo(centerX + size, centerY - size);
+            ctx.lineTo(centerX - size, centerY + size);
+            ctx.strokeStyle = '#aaa';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.setLineDash([]);
+            
+            // Círculo de construção
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, size, 0, Math.PI * 2);
+            ctx.strokeStyle = '#4b6cb7';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // Pontos de referência
+            drawPoint(centerX - size, centerY);
+            drawPoint(centerX + size, centerY);
+            drawPoint(centerX, centerY - size);
+            drawPoint(centerX, centerY + size);
+            
+            // Ângulos retos
+            ctx.strokeStyle = '#fdbb2d';
+            ctx.lineWidth = 2;
+            
+            // Canto superior esquerdo
+            ctx.beginPath();
+            ctx.moveTo(centerX - size, centerY - size + 15);
+            ctx.lineTo(centerX - size, centerY - size);
+            ctx.lineTo(centerX - size + 15, centerY - size);
+            ctx.stroke();
+            
+            // Canto inferior direito
+            ctx.beginPath();
+            ctx.moveTo(centerX + size, centerY + size - 15);
+            ctx.lineTo(centerX + size, centerY + size);
+            ctx.lineTo(centerX + size - 15, centerY + size);
+            ctx.stroke();
+            
+            // Texto
+            ctx.fillStyle = '#4b6cb7';
+            ctx.font = '16px Arial';
+            ctx.fillText('Construção Geométrica', centerX - 80, centerY - size - 20);
+        }
+        
+        function drawPoint(x, y) {
+            ctx.beginPath();
+            ctx.arc(x, y, 4, 0, Math.PI * 2);
+            ctx.fillStyle = '#b21f1f';
+            ctx.fill();
+        }
+        
+        // Iniciar com a visualização de ângulos
+        drawCurrentVisualization();
+        
+        // Animar elementos
+        function animate() {
+            // Esta função pode ser expandida para adicionar animações mais complexas
+            requestAnimationFrame(animate);
+        }
+        
+        animate();
+    </script>
 </body>
 </html>
